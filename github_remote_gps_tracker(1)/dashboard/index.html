@@ -1,0 +1,25 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My GPS Tracker</title>
+<style>body{font-family:system-ui;max-width:720px;margin:auto;padding:20px;background:#f4f6f8}.card{background:white;padding:18px;border-radius:16px;margin:12px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.box{background:#f5f6f7;padding:12px;border-radius:10px}input,button{padding:11px;border-radius:9px;border:1px solid #ccc;margin:4px}button{font-weight:700}.value{font-weight:700;font-size:1.1rem}</style></head>
+<body><div class="card"><h1>📍 My GPS Tracker</h1>
+<p>Dashboard for your own/authorized tracker.</p>
+<label>Device ID <input id="device" value="tracker-1"></label>
+<button onclick="refresh()">Refresh</button></div>
+<div class="card"><div class="grid">
+<div class="box">Latitude<div id="lat" class="value">—</div></div>
+<div class="box">Longitude<div id="lon" class="value">—</div></div>
+<div class="box">Accuracy<div id="acc" class="value">—</div></div>
+<div class="box">Battery<div id="bat" class="value">—</div></div>
+<div class="box">Last update<div id="time" class="value">—</div></div>
+<div class="box">Distance from home<div id="distance" class="value">—</div></div>
+</div></div>
+<div class="card"><b>Location:</b><p id="link">—</p></div>
+<script>
+const home={lat:0,lon:0}; // Set your own home coordinates.
+function hav(a,b){const R=6371,r=Math.PI/180,d1=(b.lat-a.lat)*r,d2=(b.lon-a.lon)*r,x=Math.sin(d1/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(d2/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+async function refresh(){const id=document.getElementById("device").value;const r=await fetch("/api/location/"+encodeURIComponent(id));if(!r.ok)return;const d=await r.json();
+lat.textContent=d.latitude.toFixed(6);lon.textContent=d.longitude.toFixed(6);acc.textContent=Math.round(d.accuracy)+" m";bat.textContent=d.battery==null?"—":d.battery+"%";time.textContent=new Date(d.timestamp).toLocaleString();
+if(home.lat||home.lon)distance.textContent=hav(home,{lat:d.latitude,lon:d.longitude}).toFixed(2)+" km";link.innerHTML=`<a target="_blank" href="https://www.openstreetmap.org/?mlat=${d.latitude}&mlon=${d.longitude}#map=15/${d.latitude}/${d.longitude}">Open map</a>`}
+setInterval(refresh,15000);refresh();
+</script></body></html>
